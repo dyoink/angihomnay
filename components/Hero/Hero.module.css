@@ -1,0 +1,39 @@
+.header {
+  text-align: center;
+  padding: 72px 0 48px;
+}
+
+.badge {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: 500;
+  margin-bottom: 20px;
+  animation-delay: 0s;
+}
+
+.title {
+  font-size: clamp(52px, 10vw, 88px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--cream);
+  letter-spacing: -0.02em;
+  animation-delay: 80ms;
+}
+
+.accent {
+  color: var(--amber);
+  font-style: italic;
+}
+
+.description {
+  margin-top: 20px;
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 300;
+  line-height: 1.7;
+  max-width: 340px;
+  margin-inline: auto;
+  animation-delay: 160ms;
+}

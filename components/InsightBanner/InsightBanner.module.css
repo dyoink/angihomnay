@@ -1,0 +1,25 @@
+.banner {
+  background: linear-gradient(135deg, #2A1F14 0%, #1E1610 100%);
+  border: 1px solid rgba(232, 148, 74, 0.2);
+  border-left: 3px solid var(--amber);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.badge {
+  font-size: 11px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.text {
+  font-size: 15px;
+  color: var(--cream);
+  line-height: 1.7;
+  font-weight: 300;
+}

@@ -1,0 +1,93 @@
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.glow {
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.location {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 6px;
+}
+
+.status {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--cream);
+  line-height: 1.2;
+}
+
+.feelsLike {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.iconContainer {
+  text-align: right;
+}
+
+.icon {
+  font-size: 52px;
+}
+
+.temp {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.statItem {
+  text-align: center;
+}
+
+.statIcon {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.statValue {
+  font-size: 15px;
+  color: var(--cream);
+  font-weight: 400;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
