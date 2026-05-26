@@ -1,4 +1,4 @@
-import { getWMO, getFallbackSuggestions } from "./constants";
+import { getWMO } from "./constants";
 
 export async function getLocation(): Promise<GeolocationPosition> {
   return new Promise((res, rej) => {
@@ -10,9 +10,9 @@ export async function getLocation(): Promise<GeolocationPosition> {
         else rej(new Error("Không xác định được vị trí. Thử lại sau."));
       },
       { 
-        timeout: 10000, 
-        maximumAge: 0, // Force fresh location
-        enableHighAccuracy: true // Request high accuracy (GPS if available)
+        timeout: 6000, 
+        maximumAge: 60000, // Reuse location if less than 1 min old
+        enableHighAccuracy: false // Faster response on many devices
       }
     );
   });
@@ -69,13 +69,4 @@ export interface Suggestion {
     calories?: string;
   }[];
   searches: string[];
-}
-
-export async function getAISuggestions(city: string, weather: WeatherData): Promise<Suggestion> {
-  // Note: For now, we use the fallback or an environment-based API call.
-  // In a real Next.js app, this would likely be a Server Action or a call to the C# backend.
-  
-  // Simulation of the prompt-based logic (simplified for this migration phase)
-  // For the actual implementation, we'll use fallback unless an API key is provided.
-  return getFallbackSuggestions(Math.round(weather.temperature_2m));
 }

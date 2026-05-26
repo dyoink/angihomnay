@@ -6,12 +6,22 @@ import {
   reverseGeocode,
   geocode,
   getWeather,
-  getAISuggestions,
   WeatherData,
   Suggestion,
 } from "@/lib/services";
+import { getGeminiSuggestions } from "@/app/actions";
 
 export type Phase = "idle" | "locating" | "geocode" | "weather" | "ai" | "done" | "error";
+
+interface CacheData {
+  suggestions: Suggestion;
+  city: string;
+  weather: WeatherData;
+  timestamp: number;
+}
+
+const CACHE_KEY = "angihomnay_cache";
+const TTL = 10 * 60 * 1000; // 10 minutes
 
 export function useFoodFinder() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -26,51 +36,103 @@ export function useFoodFinder() {
     idle: "",
     locating: "Đang lấy vị trí GPS...",
     geocode: "Xác định địa điểm...",
-    weather: "Đang lấy thông tin thời tiết...",
-    ai: "AI đang phân tích và gợi ý...",
+    weather: "Xem thời tiết thế nào...",
+    ai: "Đợi tí đang nghĩ...",
     done: "",
     error: "",
   };
 
+  const loadFromCache = () => {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return null;
+    try {
+      const data: CacheData = JSON.parse(cached);
+      return data;
+    } catch {
+      return null;
+    }
+  };
+
   async function run(manualCity?: string) {
+    const start = Date.now();
     setError("");
+    
+    // 1. Check Cache first
+    const cached = loadFromCache();
+    if (!manualCity && cached && (Date.now() - cached.timestamp < TTL)) {
+      console.log("[Cache Hit]", Date.now() - start, "ms");
+      setCity(cached.city);
+      setWeather(cached.weather);
+      setSuggestions(cached.suggestions);
+      setPhase("done");
+      setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+      return;
+    }
+
     setPhase(manualCity ? "geocode" : "locating");
     setStatusMsg(manualCity ? PHASES.geocode : PHASES.locating);
     setWeather(null);
     setSuggestions(null);
 
     try {
-      let lat: number, lon: number, c: string;
+      let lat: number, lon: number, initialCityName: string = "";
 
       if (manualCity) {
         const geo = await geocode(manualCity);
         lat = geo.lat;
         lon = geo.lon;
-        c = geo.display_name;
-        console.log(`[Manual Location] ${c}: Lat=${lat}, Lon=${lon}`);
+        initialCityName = geo.display_name;
+        console.log(`[Geocode Manual]`, Date.now() - start, "ms");
       } else {
         const pos = await getLocation();
         lat = pos.coords.latitude;
         lon = pos.coords.longitude;
-        console.log(`[Auto Location] Lat=${lat}, Lon=${lon}`);
-        setPhase("geocode");
-        setStatusMsg(PHASES.geocode);
-        c = await reverseGeocode(lat, lon);
+        console.log(`[GPS Location]`, Date.now() - start, "ms");
       }
 
-      setCity(c);
+      setPhase("geocode");
+      setStatusMsg(PHASES.geocode);
+      
+      // 2. Parallel Geocoding & Weather
+      const parallelStart = Date.now();
+      const [cityName, weatherData] = await Promise.all([
+        initialCityName ? Promise.resolve(initialCityName) : reverseGeocode(lat, lon),
+        getWeather(lat, lon)
+      ]);
+      console.log(`[Parallel Geocode/Weather]`, Date.now() - parallelStart, "ms");
 
-      setPhase("weather");
-      setStatusMsg(PHASES.weather);
-      const w = await getWeather(lat, lon);
-      setWeather(w);
+      setCity(cityName);
+      setWeather(weatherData);
 
       setPhase("ai");
       setStatusMsg(PHASES.ai);
-      const s = await getAISuggestions(c, w);
-      setSuggestions(s);
+      
+      // 3. AI Suggestions
+      try {
+        const aiStart = Date.now();
+        const s = await getGeminiSuggestions(cityName, weatherData);
+        console.log(`[Gemini AI]`, Date.now() - aiStart, "ms");
+        setSuggestions(s);
+
+        // Save to cache
+        const cacheData: CacheData = {
+          suggestions: s,
+          city: cityName,
+          weather: weatherData,
+          timestamp: Date.now()
+        };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+      } catch (aiError) {
+        console.error("AI Error, attempting to load old cache:", aiError);
+        if (cached) {
+          setSuggestions(cached.suggestions);
+        } else {
+          throw aiError;
+        }
+      }
 
       setPhase("done");
+      console.log("[Total Flow]", Date.now() - start, "ms");
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     } catch (e: any) {
       setError(e.message || "Có lỗi xảy ra. Thử lại nhé.");
